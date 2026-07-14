@@ -2,7 +2,7 @@
 
 OpenTelemetry instrumentation for the [Firecrawl](https://firecrawl.dev) Python
 SDK. Trace every `scrape` / `crawl` / `search` / `map` / `extract` call and ship
-the traces and metrics to [SigNoz](https://signoz.io) — or any OTLP backend —
+the traces and metrics to [SigNoz](https://signoz.io), or any OTLP backend,
 **without changing your Firecrawl call sites**.
 
 Firecrawl does not emit OpenTelemetry itself, so this package instruments it on
@@ -11,8 +11,11 @@ the client side using the standard OpenTelemetry `BaseInstrumentor` pattern.
 ## Install
 
 ```bash
-pip install firecrawl-otel
+pip install "firecrawl-otel[instruments]"
 ```
+
+The `[instruments]` extra pulls in the Firecrawl SDK (`firecrawl-py`); drop it
+and install plain `firecrawl-otel` if you manage `firecrawl-py` yourself.
 
 ## Quickstart
 
@@ -22,7 +25,7 @@ from firecrawl_otel import FirecrawlInstrumentor
 
 FirecrawlInstrumentor().instrument()      # once, at startup
 
-app = Firecrawl(api_key="fc-...")         # your normal client — unchanged
+app = Firecrawl(api_key="fc-...")         # your normal client, unchanged
 doc = app.scrape("https://example.com")   # automatically traced
 ```
 
@@ -43,14 +46,14 @@ Because the package registers an `opentelemetry_instrumentor` entry point, the
 OpenTelemetry CLI can enable it with no code change at all:
 
 ```bash
-pip install firecrawl-otel opentelemetry-distro opentelemetry-exporter-otlp
+pip install "firecrawl-otel[instruments]" opentelemetry-distro opentelemetry-exporter-otlp
 opentelemetry-bootstrap -a install
 opentelemetry-instrument python your_app.py
 ```
 
 ## What you get in SigNoz
 
-**Traces** — one span per Firecrawl call:
+**Traces**: one span per Firecrawl call:
 
 | Span attribute | Example |
 | --- | --- |
@@ -75,7 +78,7 @@ opentelemetry-instrument python your_app.py
 
 - **Call `instrument()` before creating the `Firecrawl` client.** The unified
   client binds its methods at construction time, so instrument at startup (as in
-  the quickstart) — clients created afterwards are traced.
+  the quickstart); clients created afterwards are traced.
 - **This library configures no exporters.** Exporter setup stays with your app
   (the `OTEL_*` env vars above, or `opentelemetry-instrument`). That keeps it
   composable with the rest of your OpenTelemetry setup.
