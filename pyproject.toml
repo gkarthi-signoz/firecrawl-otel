@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "firecrawl-otel"
+dynamic = ["version"]
+description = "OpenTelemetry instrumentation for the Firecrawl SDK — ship scrape/crawl/search traces and metrics to SigNoz or any OTLP backend."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Goutham Karthi", email = "goutham@signoz.io" }]
+keywords = [
+    "firecrawl",
+    "opentelemetry",
+    "otel",
+    "observability",
+    "signoz",
+    "tracing",
+    "metrics",
+    "web-scraping",
+    "instrumentation",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "opentelemetry-api >= 1.20.0",
+    "opentelemetry-instrumentation >= 0.41b0",
+    "wrapt >= 1.14.0",
+]
+
+[project.optional-dependencies]
+# `instruments` mirrors the OpenTelemetry-contrib convention: the library this
+# package instruments, pulled only when you actually want to run it.
+instruments = ["firecrawl-py >= 2.0.0"]
+dev = [
+    "firecrawl-py >= 2.0.0",
+    "opentelemetry-sdk >= 1.20.0",
+    "pytest >= 7.0",
+    "build",
+    "twine",
+]
+
+# Makes `opentelemetry-instrument python app.py` auto-discover and enable this.
+[project.entry-points.opentelemetry_instrumentor]
+firecrawl = "firecrawl_otel.instrumentor:FirecrawlInstrumentor"
+
+[project.urls]
+Homepage = "https://github.com/gkarthi-signoz/firecrawl-otel"
+Source = "https://github.com/gkarthi-signoz/firecrawl-otel"
+Issues = "https://github.com/gkarthi-signoz/firecrawl-otel/issues"
+
+[tool.hatch.version]
+path = "src/firecrawl_otel/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/firecrawl_otel"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/README.md", "/LICENSE"]
